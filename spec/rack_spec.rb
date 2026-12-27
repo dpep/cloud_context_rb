@@ -1,4 +1,50 @@
 describe CloudContext::Rack do
+  describe '.from_env' do
+    let(:env) { { "HTTP_#{CloudContext.http_header}" => header_value } }
+    let(:events) { [] }
+
+    around do |example|
+      callback = ->(*, payload) { events << payload }
+
+      ActiveSupport::Notifications.subscribed(callback, 'cloud_context.invalid_header') do
+        example.run
+      end
+    end
+
+    context 'with a valid header' do
+      let(:header_value) { '{"abc":123}' }
+
+      it 'updates the context silently' do
+        expect { described_class.from_env(env) }.not_to output.to_stderr
+
+        expect(CloudContext.to_h).to eq({ 'abc' => 123 })
+        expect(events).to be_empty
+      end
+    end
+
+    context 'with a malformed header' do
+      let(:header_value) { '{oops' }
+
+      it 'emits a notification instead of raising' do
+        described_class.from_env(env)
+
+        expect(CloudContext).to be_empty
+        expect(events).to contain_exactly(
+          { error: an_instance_of(JSON::ParserError), env: env }
+        )
+      end
+
+      it 'warns when ActiveSupport::Notifications is not loaded' do
+        hide_const('ActiveSupport::Notifications')
+
+        expect { described_class.from_env(env) }.to output(
+          /ignoring invalid #{CloudContext.http_header} header/
+        ).to_stderr
+        expect(CloudContext).to be_empty
+      end
+    end
+  end
+
   describe '#call' do
     subject do
       header CloudContext.http_header, JSON.generate(CloudContext.to_h)

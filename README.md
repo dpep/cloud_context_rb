@@ -89,6 +89,17 @@ require 'cloud_context/rack'
 use CloudContext::Rack::Adapter
 ```
 
+A malformed header is ignored, but not silently: a
+`cloud_context.invalid_header` event is emitted through
+`ActiveSupport::Notifications`, with the `error` and the Rack `env` as payload.
+Without ActiveSupport, a warning is printed instead.
+
+```ruby
+ActiveSupport::Notifications.subscribe('cloud_context.invalid_header') do |*, payload|
+  logger.warn("invalid context header: #{payload[:error].class}")
+end
+```
+
 ### Faraday
 
 Add the middleware to any Faraday connection that should forward context

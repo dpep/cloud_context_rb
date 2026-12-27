@@ -9,7 +9,25 @@ module CloudContext
       return unless context
 
       CloudContext.update(JSON.parse(context))
-    rescue JSON::ParserError
+    rescue JSON::ParserError => e
+      report_invalid_header(e, env)
+    end
+
+    private
+
+    # never raise because of a bad header, but do let operators know about it
+    def report_invalid_header(error, env)
+      if defined?(ActiveSupport::Notifications)
+        ActiveSupport::Notifications.instrument(
+          'cloud_context.invalid_header',
+          error: error,
+          env: env,
+        )
+      else
+        warn "CloudContext: ignoring invalid #{CloudContext.http_header} header: #{error.class}"
+      end
+
+      nil
     end
 
     class Adapter
