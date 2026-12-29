@@ -11,6 +11,7 @@ require 'rack/test'
 require 'rails'
 require 'rspec'
 require 'rspec/matchers/fail_matchers'
+require 'rspec/notifications'
 require 'simplecov'
 
 

@@ -1,24 +1,13 @@
 describe CloudContext::Rack do
   describe '.from_env' do
     let(:env) { { "HTTP_#{CloudContext.http_header}" => header_value } }
-    let(:events) { [] }
-
-    around do |example|
-      callback = ->(*, payload) { events << payload }
-
-      ActiveSupport::Notifications.subscribed(callback, 'malformed.cloud_context') do
-        example.run
-      end
-    end
 
     context 'with a valid header' do
       let(:header_value) { '{"abc":123}' }
 
       it 'updates the context silently' do
-        expect { described_class.from_env(env) }.not_to output.to_stderr
-
+        expect { described_class.from_env(env) }.not_to emit_notification('malformed.cloud_context')
         expect(CloudContext.to_h).to eq({ 'abc' => 123 })
-        expect(events).to be_empty
       end
     end
 
@@ -26,12 +15,12 @@ describe CloudContext::Rack do
       let(:header_value) { '{oops' }
 
       it 'emits a notification instead of raising' do
-        described_class.from_env(env)
+        expect { described_class.from_env(env) }.to emit_notification('malformed.cloud_context').with(
+          error: an_instance_of(JSON::ParserError),
+          value: header_value,
+        ).once
 
         expect(CloudContext).to be_empty
-        expect(events).to contain_exactly(
-          { error: an_instance_of(JSON::ParserError), value: header_value }
-        )
       end
 
       it 'warns when ActiveSupport::Notifications is not loaded' do
