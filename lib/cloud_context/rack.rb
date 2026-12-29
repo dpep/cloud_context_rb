@@ -20,8 +20,8 @@ module CloudContext
       if defined?(ActiveSupport::Notifications)
         ActiveSupport::Notifications.instrument(
           'malformed.cloud_context',
-          error: error,
-          value: value,
+          error:,
+          value:,
         )
       else
         warn "CloudContext: ignoring invalid #{CloudContext.http_header} header: #{error.class}"
