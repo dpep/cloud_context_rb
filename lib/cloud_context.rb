@@ -18,16 +18,19 @@ module CloudContext
       delete(key)
       nil
     else
-      context[normalize_key(key)] = normalize_value(value)
+      self.context = context.merge(normalize_key(key) => normalize_value(value))
+      value
     end
   end
 
   def clear
-    context.clear
+    self.context = {}
   end
 
   def delete(key)
-    context.delete(normalize_key(key))
+    value = self[key]
+    self.context = context.except(normalize_key(key))
+    value
   end
 
   def each(&block)
@@ -82,19 +85,27 @@ module CloudContext
   end
 
   def contextualize(&block)
-    context # ensure context is initialized
-    Thread.current[:cloud_context].push({})[-1]
+    previous = Fiber[:cloud_context]
+    self.context = {}
 
     yield
   ensure
-    Thread.current[:cloud_context].pop
+    Fiber[:cloud_context] = previous
   end
 
   private
 
+  # Fiber storage is inherited by child fibers, but also by new threads.
+  # Ignore what another thread has set, otherwise a pooled thread would hold
+  # on to the context of whichever request started it.
   def context
-    Thread.current[:cloud_context] ||= [{}]
-    Thread.current[:cloud_context][-1]
+    thread_id, data = Fiber[:cloud_context]
+    thread_id == Thread.current.object_id ? data : {}
+  end
+
+  # Child fibers inherit the same object, so replace it instead of changing it.
+  def context=(data)
+    Fiber[:cloud_context] = [Thread.current.object_id, data.freeze]
   end
 
   def normalize_key(key)

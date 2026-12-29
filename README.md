@@ -3,11 +3,11 @@ CloudContext
 
 Propagate request-scoped context across the distributed systems in your stack.
 
-`CloudContext` is a thread-local key/value store that rides along with downstream
-HTTP requests (via headers) and Sidekiq jobs (via job metadata), so
-request-scoped data — request ids, tenant ids, user ids, feature flags, locale,
-etc. — flows automatically across service and process boundaries without
-having to thread it through every method signature.
+`CloudContext` is a fiber-local key/value store, inherited by child fibers, that
+rides along with downstream HTTP requests (via headers) and Sidekiq jobs (via job
+metadata), so request-scoped data — request ids, tenant ids, user ids, feature
+flags, locale, etc. — flows automatically across service and process boundaries
+without having to thread it through every method signature.
 
 ```ruby
 require 'cloud_context'
@@ -34,7 +34,7 @@ bundle install
 
 ## Usage
 
-`CloudContext` behaves like a `Hash`, scoped to the current thread:
+`CloudContext` behaves like a `Hash`, scoped to the current fiber:
 
 ```ruby
 CloudContext['request_id'] = 'abc-123'
@@ -190,11 +190,30 @@ CloudContext.bytesize
 ```
 
 
-## Threading
+## Threads and Fibers
 
-`CloudContext` allocates a separate context per thread (and per Fiber).
-Contexts are not shared across threads, so worker pools and async
-frameworks won't leak state between concurrent units of work.
+A child fiber starts with a copy of the context it was created in, so the
+context also reaches work that is spread over several fibers, for example with
+[async](https://github.com/socketry/async).  Changes stay in the fiber that
+makes them:
+
+```ruby
+CloudContext['request_id'] = 'abc-123'
+
+Async do
+  CloudContext['request_id']         # => "abc-123"
+  CloudContext['request_id'] = 'xyz'
+end
+
+CloudContext['request_id']           # => "abc-123"
+```
+
+The copy is shallow, so assign a new value rather than modifying a string, hash
+or array in place.  A long-running fiber keeps its copy, so wrap each unit of
+work in `contextualize` to start with a fresh context.
+
+New threads start with an empty context, so worker pools won't leak state
+between concurrent units of work.
 
 
 ----

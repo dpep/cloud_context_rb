@@ -6,12 +6,12 @@ Gem::Specification.new do |s|
   s.authors     = ['Daniel Pepper']
   s.summary     = 'Propagate request context across distributed systems'
   s.description = <<~DESCRIPTION
-    CloudContext is a thread-local key/value store that rides along with
-    downstream HTTP requests (via headers) and Sidekiq jobs (via job
-    metadata), so request-scoped metadata such as request id, tenant id,
-    and user id propagates automatically across service and process
-    boundaries. Ships with Rack, Rails, Faraday, Sidekiq, and RSpec
-    integrations.
+    CloudContext is a fiber-local key/value store, inherited by child
+    fibers, that rides along with downstream HTTP requests (via headers)
+    and Sidekiq jobs (via job metadata), so request-scoped metadata such
+    as request id, tenant id, and user id propagates automatically across
+    service and process boundaries. Ships with Rack, Rails, Faraday,
+    Sidekiq, and RSpec integrations.
   DESCRIPTION
   s.files       = `git ls-files * ':!:spec'`.split("\n")
   s.homepage    = "https://github.com/dpep/cloud_context_rb"

@@ -252,18 +252,63 @@ describe CloudContext do
     before { CloudContext['abc'] = 123 }
 
     it 'isolates each threads context' do
-      res = Fiber.new do
+      res = Thread.new do
         CloudContext['abc']
-      end.resume
+      end.value
 
       expect(res).to be nil
     end
 
     it 'isolates context from threads' do
-      Fiber.new do
+      Thread.new do
         CloudContext['abc'] = 456
+      end.join
+
+      expect(CloudContext['abc']).to eq 123
+    end
+  end
+
+  describe 'fibers' do
+    before { CloudContext['abc'] = 123 }
+
+    it 'inherits context from the parent fiber' do
+      res = Fiber.new do
+        CloudContext['abc']
       end.resume
 
+      expect(res).to eq 123
+    end
+
+    it 'isolates context from child fibers' do
+      Fiber.new { CloudContext['abc'] = 456 }.resume
+      Fiber.new { CloudContext.delete('abc') }.resume
+      Fiber.new { CloudContext.clear }.resume
+
+      expect(CloudContext.to_h).to eq({ 'abc' => 123 })
+    end
+
+    it 'isolates child fibers from later changes' do
+      fiber = Fiber.new { CloudContext.to_h }
+      CloudContext['abc'] = 456
+
+      expect(fiber.resume).to eq({ 'abc' => 123 })
+    end
+
+    it 'isolates concurrent contexts' do
+      fibers = [1, 2].map do |n|
+        Fiber.new do
+          CloudContext.contextualize do
+            CloudContext['abc'] = n
+            Fiber.yield # let the other fiber run
+
+            CloudContext['abc']
+          end
+        end
+      end
+
+      fibers.each(&:resume)
+
+      expect(fibers.map(&:resume)).to eq [1, 2]
       expect(CloudContext['abc']).to eq 123
     end
   end
