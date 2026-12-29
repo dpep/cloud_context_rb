@@ -29,7 +29,7 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'ice_age'
   s.add_development_dependency 'logger'
   s.add_development_dependency 'mutex_m'
-  s.add_development_dependency 'rack', '~> 2'
+  s.add_development_dependency 'rack', '~> 3'
   s.add_development_dependency 'rack-test'
   s.add_development_dependency 'rails', '~> 7'
   s.add_development_dependency 'rspec'
