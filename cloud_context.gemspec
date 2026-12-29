@@ -30,11 +30,11 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'json', '~> 2' # ActiveSupport 7 passes an option json 3 rejects
   s.add_development_dependency 'logger'
   s.add_development_dependency 'mutex_m'
-  s.add_development_dependency 'rack', '~> 3'
+  s.add_development_dependency 'rack'
   s.add_development_dependency 'rack-test'
-  s.add_development_dependency 'rails', '~> 7'
+  s.add_development_dependency 'rails'
   s.add_development_dependency 'rspec'
-  s.add_development_dependency 'rspec-rails', '~> 8'
+  s.add_development_dependency 'rspec-rails'
   s.add_development_dependency 'sidekiq', '~> 7'
   s.add_development_dependency 'simplecov', '>= 1'
 end
