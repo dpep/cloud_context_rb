@@ -27,7 +27,6 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'faraday', '~> 2'
   s.add_development_dependency 'faraday-rack'
   s.add_development_dependency 'ice_age'
-  s.add_development_dependency 'json', '~> 2' # ActiveSupport 7 passes an option json 3 rejects
   s.add_development_dependency 'logger'
   s.add_development_dependency 'mutex_m'
   s.add_development_dependency 'rack'
