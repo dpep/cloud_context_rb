@@ -40,8 +40,8 @@ RSpec.configure do |config|
     mocks.verify_partial_doubles = true
   end
 
-  include Rack::Test::Methods
-  include RSpec::Matchers::FailMatchers
+  config.include Rack::Test::Methods
+  config.include RSpec::Matchers::FailMatchers
 
   config.before { CloudContext::RSpec.enable }
 end

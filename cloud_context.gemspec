@@ -31,7 +31,7 @@ Gem::Specification.new do |s|
   s.add_development_dependency 'mutex_m'
   s.add_development_dependency 'rack'
   s.add_development_dependency 'rack-test'
-  s.add_development_dependency 'rails', '~> 6'
+  s.add_development_dependency 'rails'
   s.add_development_dependency 'rspec'
   s.add_development_dependency 'rspec-rails'
   s.add_development_dependency 'sidekiq', '~> 7'

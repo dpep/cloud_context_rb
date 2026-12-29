@@ -65,7 +65,7 @@ describe CloudContext::Rack do
 
     it 'returns a proper rack response' do
       expect(app).to receive(:call) do
-        [200, {'Content-Type' => 'text/plain'}, ['OK']]
+        [200, {'content-type' => 'text/plain'}, ['OK']]
       end
 
       env = Rack::MockRequest.env_for('/')
@@ -121,7 +121,7 @@ describe CloudContext::Rack do
 
         run (lambda do |env|
           context = JSON.generate(CloudContext.to_h)
-          [200, {'Content-Type' => 'application/json'}, [context]]
+          [200, {'content-type' => 'application/json'}, [context]]
         end)
       end
     end

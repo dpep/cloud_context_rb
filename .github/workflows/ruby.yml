@@ -31,3 +31,27 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  interop:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        rails-version: [ 7, 6 ]
+
+    name: Rails ${{ matrix.rails-version }} interop
+
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/spec/gemfiles/rails_${{ matrix.rails-version }}.gemfile
+
+    steps:
+      - name: clone ${{ github.repository }}
+        uses: actions/checkout@v7
+      - name: setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: run tests
+        run: bundle exec rspec
