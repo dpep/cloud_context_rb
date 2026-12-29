@@ -34,10 +34,16 @@ jobs:
 
   interop:
     runs-on: ubuntu-latest
-    name: Rails 6 interop
+
+    strategy:
+      fail-fast: false
+      matrix:
+        rails-version: [ 7, 6 ]
+
+    name: Rails ${{ matrix.rails-version }} interop
 
     env:
-      BUNDLE_GEMFILE: ${{ github.workspace }}/spec/gemfiles/rails_6.gemfile
+      BUNDLE_GEMFILE: ${{ github.workspace }}/spec/gemfiles/rails_${{ matrix.rails-version }}.gemfile
 
     steps:
       - name: clone ${{ github.repository }}
