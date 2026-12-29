@@ -15,7 +15,7 @@ describe CloudContext do
 
       run (lambda do |env|
         context = JSON.generate(CloudContext.to_h)
-        [200, {'Content-Type' => 'application/json'}, [context]]
+        [200, {'content-type' => 'application/json'}, [context]]
       end)
     end
   end
