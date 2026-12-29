@@ -68,7 +68,7 @@ describe CloudContext::Faraday do
     let(:header) { 'CONTEXT' }
 
     before do
-      conn.builder.use :cloud_context, header: header
+      conn.builder.use(:cloud_context, header:)
     end
 
     it 'adds CloudContext header' do
