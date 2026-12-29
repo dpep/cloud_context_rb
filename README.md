@@ -89,17 +89,6 @@ require 'cloud_context/rack'
 use CloudContext::Rack::Adapter
 ```
 
-A malformed header is ignored, but not silently: a
-`malformed.cloud_context` event is emitted through
-`ActiveSupport::Notifications`, with the `error` and the raw header `value` as payload.
-Without ActiveSupport, a warning is printed instead.
-
-```ruby
-ActiveSupport::Notifications.subscribe('malformed.cloud_context') do |*, payload|
-  logger.warn("malformed context: #{payload[:error].class}")
-end
-```
-
 ### Faraday
 
 Add the middleware to any Faraday connection that should forward context
@@ -139,6 +128,30 @@ require 'cloud_context/sidekiq'
 CloudContext['request_id'] = 'abc-123'
 SomeWorker.perform_async   # job carries CloudContext along
 ```
+
+### Malformed context
+
+An HTTP header that isn't a valid JSON object is ignored, and the request
+still runs.  If only part of it is malformed, the keys before that part are kept.
+
+Each case is reported as a `malformed.cloud_context` event through
+`ActiveSupport::Notifications`.  The payload has the `error` and the raw
+`value` received:
+
+```ruby
+ActiveSupport::Notifications.subscribe('malformed.cloud_context') do |*, payload|
+  logger.warn("malformed context: #{payload[:error].class}")
+end
+```
+
+Log only the error class.  `value` is untrusted input that may contain user
+or tenant ids, and the error message can quote part of it.  Without
+ActiveSupport, a one-line warning with the error class is printed instead.
+
+To fail instead, for example in development, raise from the subscriber.
+
+Any client can send the context header, even a well-formed one.  Strip it at
+the edge of your network, and don't use the context for authorization.
 
 
 ## Scoping context with `contextualize`

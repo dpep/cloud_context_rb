@@ -65,6 +65,17 @@ module CloudContext
     self
   end
 
+  # For context received from elsewhere. Malformed context is reported and
+  # ignored, so that it can't fail the request or job it came with.
+  def update_from_json(value)
+    data = JSON.parse(value)
+    raise TypeError, 'expected a JSON object' unless data.is_a?(Hash)
+
+    update(data)
+  rescue JSON::JSONError, TypeError => error
+    report_malformed(error, value)
+  end
+
   def values
     context.values
   end
@@ -99,6 +110,17 @@ module CloudContext
   def context
     Thread.current[:cloud_context] ||= [{}]
     Thread.current[:cloud_context][-1]
+  end
+
+  def report_malformed(error, value)
+    if defined?(ActiveSupport::Notifications)
+      ActiveSupport::Notifications.instrument('malformed.cloud_context', error:, value:)
+    else
+      # leave out the value, since it may come from a client
+      warn "CloudContext: ignoring malformed context: #{error.class}"
+    end
+
+    nil
   end
 
   def normalize_key(key)

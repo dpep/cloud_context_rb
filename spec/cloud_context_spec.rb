@@ -253,6 +253,75 @@ describe CloudContext do
     end
   end
 
+  describe '.update_from_json' do
+    subject(:update) { CloudContext.update_from_json(value) }
+
+    context 'with valid context' do
+      let(:value) { '{"abc":123}' }
+
+      it 'updates the context silently' do
+        expect { update }.not_to emit_notification('malformed.cloud_context')
+        expect(CloudContext.to_h).to eq({ 'abc' => 123 })
+      end
+    end
+
+    {
+      'unparseable JSON' => '{oops',
+      'an invalid UTF-8 key' => %({"\xff":123}),
+      'an invalid UTF-8 value' => %({"bad":"\xff"}),
+      'an infinite number' => '{"bad":1e999}',
+    }.each do |description, malformed|
+      context "with #{description}" do
+        let(:value) { malformed }
+
+        it 'emits a notification and leaves the context alone' do
+          expect { update }.to emit_notification('malformed.cloud_context').with(
+            error: JSON::JSONError,
+            value:,
+          ).once
+
+          expect(CloudContext).to be_empty
+        end
+      end
+    end
+
+    {
+      'null' => 'null',
+      'a number' => '123',
+      'an array' => '[["abc",123]]',
+      'something other than a string' => { 'abc' => 123 },
+    }.each do |description, malformed|
+      context "with #{description}" do
+        let(:value) { malformed }
+
+        it 'emits a notification and leaves the context alone' do
+          expect { update }.to emit_notification('malformed.cloud_context').with(error: TypeError, value:).once
+          expect(CloudContext).to be_empty
+        end
+      end
+    end
+
+    context 'when only part of it is malformed' do
+      let(:value) { %({"abc":123,"bad":"\xff"}) }
+
+      it 'keeps the keys before that part' do
+        expect { update }.to emit_notification('malformed.cloud_context').once
+        expect(CloudContext.to_h).to eq({ 'abc' => 123 })
+      end
+    end
+
+    context 'when ActiveSupport::Notifications is not loaded' do
+      let(:value) { '{oops' }
+
+      before { hide_const('ActiveSupport::Notifications') }
+
+      it 'warns without revealing the value' do
+        expect { update }.to output(/malformed context: JSON::ParserError$/).to_stderr
+        expect(CloudContext).to be_empty
+      end
+    end
+  end
+
   describe 'threading' do
     before { CloudContext['abc'] = 123 }
 
