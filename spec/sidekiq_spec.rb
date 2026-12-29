@@ -129,5 +129,18 @@ describe CloudContext::Sidekiq do
 
       expect(HardWorker.jobs[0]).not_to include(CloudContext::Sidekiq::JOB_KEY)
     end
+
+    it 'still runs jobs with a malformed CloudContext' do
+      context = nil
+      worker.expectation = Proc.new { context = CloudContext.to_h }
+
+      expect {
+        Sidekiq::Testing.inline! do
+          HardWorker.set(CloudContext::Sidekiq::JOB_KEY => '{oops').perform_async
+        end
+      }.to emit_notification('malformed.cloud_context').with(value: '{oops').once
+
+      expect(context).to eq('in_worker' => true)
+    end
   end
 end
