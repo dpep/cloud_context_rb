@@ -6,7 +6,7 @@ describe CloudContext::Rack do
     around do |example|
       callback = ->(*, payload) { events << payload }
 
-      ActiveSupport::Notifications.subscribed(callback, 'cloud_context.invalid_header') do
+      ActiveSupport::Notifications.subscribed(callback, 'malformed.cloud_context') do
         example.run
       end
     end
@@ -30,7 +30,7 @@ describe CloudContext::Rack do
 
         expect(CloudContext).to be_empty
         expect(events).to contain_exactly(
-          { error: an_instance_of(JSON::ParserError), env: env }
+          { error: an_instance_of(JSON::ParserError), value: header_value }
         )
       end
 

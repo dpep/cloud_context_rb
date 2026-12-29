@@ -90,13 +90,13 @@ use CloudContext::Rack::Adapter
 ```
 
 A malformed header is ignored, but not silently: a
-`cloud_context.invalid_header` event is emitted through
-`ActiveSupport::Notifications`, with the `error` and the Rack `env` as payload.
+`malformed.cloud_context` event is emitted through
+`ActiveSupport::Notifications`, with the `error` and the raw header `value` as payload.
 Without ActiveSupport, a warning is printed instead.
 
 ```ruby
-ActiveSupport::Notifications.subscribe('cloud_context.invalid_header') do |*, payload|
-  logger.warn("invalid context header: #{payload[:error].class}")
+ActiveSupport::Notifications.subscribe('malformed.cloud_context') do |*, payload|
+  logger.warn("malformed context: #{payload[:error].class}")
 end
 ```
 
