@@ -16,7 +16,7 @@ describe CloudContext::Rack do
 
       it 'emits a notification instead of raising' do
         expect { described_class.from_env(env) }.to emit_notification('malformed.cloud_context').with(
-          error: an_instance_of(JSON::ParserError),
+          error: JSON::ParserError,
           value: header_value,
         ).once
 
