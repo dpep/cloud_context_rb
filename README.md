@@ -131,8 +131,9 @@ SomeWorker.perform_async   # job carries CloudContext along
 
 ### Malformed context
 
-An HTTP header that isn't a valid JSON object is ignored, and the request
-still runs.  If only part of it is malformed, the keys before that part are kept.
+Context that isn't a valid JSON object is ignored, whether it came from an
+HTTP header or a Sidekiq job, and the request or job still runs.  If only part
+of it is malformed, the keys before that part are kept.
 
 Each case is reported as a `malformed.cloud_context` event through
 `ActiveSupport::Notifications`.  The payload has the `error` and the raw
