@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: [ "[0-9]+.[0-9]+.[0-9]+*" ]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository_owner == 'dpep'
+    runs-on: ubuntu-latest
+
+    # must match the environment in the rubygems.org trusted publisher
+    environment: rubygems
+
+    permissions:
+      contents: write # GitHub release
+      id-token: write # OIDC token for rubygems.org
+
+    steps:
+      - name: clone ${{ github.repository }}
+        uses: actions/checkout@v7
+      - name: setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - name: check the tag matches the gem version
+        run: test "$(ruby -e 'print Gem::Specification.load(Dir["*.gemspec"].first).version')" = "${GITHUB_REF_NAME}"
+      - name: configure rubygems.org credentials
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          owner: 108297 # dpepper
+      - name: build and push the gem
+        run: |
+          gem build *.gemspec
+          gem push *-"${GITHUB_REF_NAME}".gem
+      - name: create GitHub release
+        run: gh release create "${GITHUB_REF_NAME}" --verify-tag --title "${GITHUB_REF_NAME}" --notes "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md)."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
