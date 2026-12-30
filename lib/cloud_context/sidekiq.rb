@@ -1,4 +1,5 @@
 require 'sidekiq'
+require 'cloud_context'
 
 module CloudContext
   module Sidekiq
