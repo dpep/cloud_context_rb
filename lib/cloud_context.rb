@@ -98,7 +98,7 @@ module CloudContext
   end
 
   def normalize_key(key)
-    key.to_s
+    normalize_value(key.to_s)
   end
 
   def normalize_value(value)
