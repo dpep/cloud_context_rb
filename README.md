@@ -70,13 +70,13 @@ CloudContext['ts']      = Time.now    # raises ArgumentError
 
 ### Rails
 
-Just require it.  The Railtie installs Rack middleware that hydrates
+Requiring `cloud_context/rails` installs Rack middleware that hydrates
 `CloudContext` from the incoming request and isolates each request's
 context from the next.
 
 ```ruby
-# Gemfile
-gem 'cloud_context'
+# config/application.rb, after Bundler.require
+require 'cloud_context/rails'
 ```
 
 ### Rack
