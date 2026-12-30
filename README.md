@@ -55,14 +55,17 @@ CloudContext.size                    # => 0
 
 Keys are stringified, so `:user_id` and `'user_id'` are equivalent.
 
+Symbol values are stringified too, so `:alice` is stored as `'alice'`.
+
 Values must be round-trippable through JSON — strings, numbers, booleans,
-arrays, and hashes are fine.  Symbols, `Time`, and other non-JSON-native
-types will raise `ArgumentError` at assignment time so problems surface
-at the call site rather than across the wire.
+arrays, and hashes are fine.  `Time`, symbols nested in arrays or hashes, and
+other non-JSON-native types will raise `ArgumentError` at assignment time so
+problems surface at the call site rather than across the wire.
 
 ```ruby
-CloudContext['user_id'] = :alice      # raises ArgumentError
+CloudContext['user_id'] = :alice      # stored as 'alice'
 CloudContext['ts']      = Time.now    # raises ArgumentError
+CloudContext['roles']   = [:admin]    # raises ArgumentError
 ```
 
 
