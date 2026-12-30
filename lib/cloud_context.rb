@@ -18,7 +18,11 @@ module CloudContext
       delete(key)
       nil
     else
-      context[normalize_key(key)] = normalize_value(value)
+      key = normalize_key(key)
+      validate!(key)
+      validate!(value)
+
+      context[key] = value
     end
   end
 
@@ -98,16 +102,14 @@ module CloudContext
   end
 
   def normalize_key(key)
-    normalize_value(key.to_s)
+    key.to_s
   end
 
-  def normalize_value(value)
+  def validate!(value)
     serialized = JSON.generate(value)
     if JSON.parse(serialized) != value
       raise ArgumentError, "will not be deserialized properly: #{value}"
     end
-
-    value
   rescue JSON::ParserError
     raise ArgumentError, "can not be serialized: #{value}"
   end
