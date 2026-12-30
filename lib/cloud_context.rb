@@ -1,3 +1,4 @@
+require 'json'
 require 'cloud_context/version'
 
 module CloudContext

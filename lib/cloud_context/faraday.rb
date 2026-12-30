@@ -1,4 +1,5 @@
 require 'faraday'
+require 'cloud_context'
 
 module CloudContext
   module Faraday

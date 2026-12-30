@@ -1,4 +1,5 @@
 require 'rack'
+require 'cloud_context'
 
 module CloudContext
   module Rack

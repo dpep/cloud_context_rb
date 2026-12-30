@@ -1,4 +1,5 @@
 require 'rspec/core'
+require 'cloud_context'
 
 module CloudContext
   module RSpec

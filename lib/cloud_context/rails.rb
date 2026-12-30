@@ -1,4 +1,5 @@
 require 'rails/railtie'
+require 'cloud_context'
 
 module CloudContext
   module Rails
