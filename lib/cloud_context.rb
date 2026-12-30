@@ -20,6 +20,7 @@ module CloudContext
       nil
     else
       key = normalize_key(key)
+      value = value.to_s if value.is_a?(Symbol)
       validate!(key)
       validate!(value)
 

@@ -30,6 +30,11 @@ describe CloudContext do
       expect(CloudContext['abc'] = nil).to eq nil
     end
 
+    it 'stringifies symbol values' do
+      CloudContext['abc'] = :xyz
+      expect(CloudContext['abc']).to eq 'xyz'
+    end
+
     it 'ensures key can be serialized' do
       expect { CloudContext["\xff"] = 123 }.to raise_error(JSON::GeneratorError)
       expect(CloudContext).to be_empty
@@ -37,7 +42,11 @@ describe CloudContext do
 
     it 'ensures value can be serialized and deserialized' do
       expect {
-        CloudContext['abc'] = :abc
+        CloudContext['abc'] = [:abc]
+      }.to raise_error(ArgumentError)
+
+      expect {
+        CloudContext['abc'] = { 'abc' => :abc }
       }.to raise_error(ArgumentError)
 
       expect {
