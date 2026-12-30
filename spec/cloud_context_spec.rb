@@ -315,7 +315,7 @@ describe CloudContext do
 
       before { hide_const('ActiveSupport::Notifications') }
 
-      it 'warns without revealing the value' do
+      it 'warns without leaking the value' do
         expect { update }.to output(/malformed context: JSON::ParserError$/).to_stderr
         expect(CloudContext).to be_empty
       end
