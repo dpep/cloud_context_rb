@@ -106,6 +106,15 @@ module CloudContext
     Thread.current[:cloud_context].pop
   end
 
+  def with(overrides)
+    parent = context
+    contextualize do
+      context.replace(parent)
+      update(overrides)
+      yield
+    end
+  end
+
   private
 
   def context

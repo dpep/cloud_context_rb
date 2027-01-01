@@ -202,6 +202,46 @@ describe CloudContext do
     end
   end
 
+  describe '.with' do
+    before { CloudContext.update(request_id: 'abc', locale: 'en') }
+
+    it 'inherits the parent context and scopes overrides and writes to the block' do
+      result = CloudContext.with(locale: 'fr') do
+        expect(CloudContext.to_h).to eq({ 'request_id' => 'abc', 'locale' => 'fr' })
+        CloudContext[:user_id] = 7
+        :done
+      end
+
+      expect(result).to eq :done
+      expect(CloudContext.to_h).to eq({ 'request_id' => 'abc', 'locale' => 'en' })
+    end
+
+    it 'restores the enclosing override after a nested deletion' do
+      CloudContext.with(locale: 'fr') do
+        CloudContext.with('locale' => nil) do
+          expect(CloudContext.to_h).to eq({ 'request_id' => 'abc' })
+        end
+        expect(CloudContext[:locale]).to eq 'fr'
+      end
+    end
+
+    it 'restores the parent when the block raises' do
+      expect {
+        CloudContext.with(locale: 'fr') { raise IOError, 'oh no!' }
+      }.to raise_error(IOError)
+
+      expect(CloudContext[:locale]).to eq 'en'
+    end
+
+    it 'restores the parent when an override fails validation' do
+      expect {
+        CloudContext.with(locale: 'fr', invalid: Time.now) { fail 'unexpected yield' }
+      }.to raise_error(ArgumentError)
+
+      expect(CloudContext[:locale]).to eq 'en'
+    end
+  end
+
   describe '.size' do
     it { expect(described_class.size).to eq 0 }
 

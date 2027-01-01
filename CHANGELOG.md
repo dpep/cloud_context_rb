@@ -1,4 +1,5 @@
 ## Unreleased
+- Add `CloudContext.with(overrides)` to temporarily override keys while keeping the rest of the current context.
 - Requires Ruby 3.3 or newer.
 - Setting a key that can't be serialized, such as invalid UTF-8, fails fast.
 - Report malformed HTTP headers as a `malformed.cloud_context` event through `ActiveSupport::Notifications`, or as a warning without ActiveSupport. This covers anything that isn't a valid JSON object, such as `null` or invalid UTF-8. ([#47](https://github.com/dpep/cloud_context_rb/pull/47), thanks [@huuufu](https://github.com/huuufu)!)
