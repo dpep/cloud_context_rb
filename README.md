@@ -174,6 +174,27 @@ CloudContext['tenant_id']   # => 42
 ```
 
 
+## Temporary overrides
+
+`CloudContext.with` starts with a shallow copy of the current context.
+It applies the overrides for the duration of the block and restores the
+parent context even if the block raises.
+
+```ruby
+CloudContext.update(request_id: 'abc-123', locale: 'en')
+
+CloudContext.with(locale: 'fr') do
+  CloudContext[:request_id]   # => "abc-123"
+  CloudContext[:locale]       # => "fr"
+end
+
+CloudContext[:locale]         # => "en"
+```
+
+Set a key to `nil` to remove it inside the block. Nested arrays and hashes
+are shared, so assign a new value to keep changes local to the block.
+
+
 ## Configuration
 
 By default, `CloudContext` uses the HTTP header `X-Cloud-Context`.  To
